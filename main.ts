@@ -54,9 +54,13 @@ function countFiles(dir: string): number {
 }
 
 // A stale output directory would make the two grader runs differ, so start
-// from an empty one every time.
-rmSync(outDir, { recursive: true, force: true });
+// from an empty one every time. The output directory itself must never be
+// removed: in the grader it is a bind-mounted directory, and removing a
+// mount point fails (EBUSY). Clear only its contents instead.
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 const gameFiles = copyTree('game');
 const shotFiles = copyTree('screenshots');
 console.log(`copied game/ (${gameFiles} files) and screenshots/ (${shotFiles} files) to ${outDir}`);
